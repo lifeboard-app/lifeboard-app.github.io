@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifeboard — как пользоваться</title>
+<link rel="icon" href="icon.png">
+<style>
+  :root { --bg:#f5f2ea; --card:#fff; --ink:#1f2a37; --muted:#6b7280; --accent:#f2a516; --blue:#123b7a; }
+  * { box-sizing:border-box; }
+  body { margin:0; font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif; background:var(--bg); color:var(--ink); }
+  header { background:linear-gradient(160deg,#0f3170,#1d5bb5); color:#fff; padding:28px 20px 24px; }
+  header .wrap { display:flex; align-items:center; gap:16px; }
+  header img { width:64px; height:64px; border-radius:16px; background:#fff; }
+  header h1 { margin:0; font-size:26px; }
+  header p { margin:4px 0 0; opacity:.85; }
+  .wrap { max-width:960px; margin:0 auto; }
+  main { padding:8px 16px 40px; }
+  h2 { font-size:18px; margin:26px 4px 10px; color:var(--blue); }
+  .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(210px,1fr)); gap:12px; }
+  .card { background:var(--card); border:0; border-radius:14px; padding:14px; text-align:start; cursor:pointer;
+          box-shadow:0 1px 3px rgba(0,0,0,.08); display:flex; gap:12px; align-items:center; font:inherit; color:inherit; }
+  .card:hover, .card:focus-visible { box-shadow:0 0 0 2px var(--accent); outline:none; }
+  .play { flex:none; width:38px; height:38px; border-radius:50%; background:var(--accent); color:#fff;
+          display:grid; place-items:center; font-size:15px; }
+  .card b { display:block; font-weight:600; }
+  .card small { color:var(--muted); }
+  #player { position:fixed; inset:0; background:rgba(10,15,30,.88); display:none; align-items:center; justify-content:center;
+            flex-direction:column; gap:12px; padding:16px; z-index:10; }
+  #player.open { display:flex; }
+  #player video { max-height:82vh; max-width:100%; border-radius:12px; background:#000; }
+  #player .bar { display:flex; gap:10px; align-items:center; color:#fff; }
+  #player button { font:inherit; border:0; border-radius:10px; padding:8px 14px; cursor:pointer; background:#fff; color:var(--ink); }
+  footer { text-align:center; color:var(--muted); font-size:13px; padding:20px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+  <img src="icon.png" alt="">
+  <div><h1>Lifeboard</h1><p>Короткие ролики: как пользоваться программой</p></div>
+</div></header>
+<main class="wrap" id="list"></main>
+<div id="player" role="dialog" aria-modal="true" aria-label="Ролик">
+  <div class="bar"><span id="ptitle"></span></div>
+  <video id="video" controls playsinline></video>
+  <div class="bar"><button id="close">✕ Закрыть</button></div>
+</div>
+<footer>Все данные в роликах выдуманы.</footer>
+<script>
+const DATA = [{"title": "Начало", "items": [{"id": "0.1-hub", "num": "0.1", "title": "Обзор главного экрана", "file": "0.1-hub-ru.mp4"}, {"id": "0.2-search", "num": "0.2", "title": "Поиск", "file": "0.2-search-ru.mp4"}]}, {"title": "Напоминания", "items": [{"id": "1.1-reminder-new", "num": "1.1", "title": "Новое напоминание", "file": "1.1-reminder-new-ru.mp4"}, {"id": "1.2-reminder-done", "num": "1.2", "title": "Выполнено", "file": "1.2-reminder-done-ru.mp4"}]}, {"title": "Даты", "items": [{"id": "2.1-dates", "num": "2.1", "title": "Дни рождения и годовщины", "file": "2.1-dates-ru.mp4"}]}, {"title": "Заметки", "items": [{"id": "3.1-notes", "num": "3.1", "title": "Заметки", "file": "3.1-notes-ru.mp4"}]}, {"title": "Люди (контакты)", "items": [{"id": "4.1-contact", "num": "4.1", "title": "Карточка человека", "file": "4.1-contact-ru.mp4"}, {"id": "4.2-merge", "num": "4.2", "title": "Объединить дубли", "file": "4.2-merge-ru.mp4"}, {"id": "4.3-stale", "num": "4.3", "title": "Давно не общались", "file": "4.3-stale-ru.mp4"}, {"id": "4.6-masters", "num": "4.6", "title": "Мастера", "file": "4.6-masters-ru.mp4"}]}, {"title": "Документы и Сейф", "items": [{"id": "5.1-doc-add", "num": "5.1", "title": "Добавить документ", "file": "5.1-doc-add-ru.mp4"}, {"id": "5.2-doc-find", "num": "5.2", "title": "Найти и открыть документ", "file": "5.2-doc-find-ru.mp4"}, {"id": "5.3-vault", "num": "5.3", "title": "Сейф", "file": "5.3-vault-ru.mp4"}]}, {"title": "Финансы", "items": [{"id": "6.6-bills", "num": "6.6", "title": "Выплаты (счета)", "file": "6.6-bills-ru.mp4"}]}, {"title": "Дом и вещи", "items": [{"id": "7.1-assets", "num": "7.1", "title": "Имущество", "file": "7.1-assets-ru.mp4"}, {"id": "7.2-maint", "num": "7.2", "title": "Обслуживание", "file": "7.2-maint-ru.mp4"}, {"id": "7.3-projects", "num": "7.3", "title": "Проекты", "file": "7.3-projects-ru.mp4"}, {"id": "7.4-plan", "num": "7.4", "title": "Где что лежит: план дома", "file": "7.4-plan-ru.mp4"}, {"id": "7.5-item", "num": "7.5", "title": "Где что лежит: вещь в ящик", "file": "7.5-item-ru.mp4"}, {"id": "7.6-archive", "num": "7.6", "title": "Архив", "file": "7.6-archive-ru.mp4"}]}, {"title": "Модули", "items": [{"id": "8.2-stocks", "num": "8.2", "title": "Акции — в течение дня", "file": "8.2-stocks-ru.mp4"}]}, {"title": "Настройки", "items": [{"id": "9.1-language", "num": "9.1", "title": "Язык и вид", "file": "9.1-language-ru.mp4"}, {"id": "9.4-journal", "num": "9.4", "title": "Журнал изменений", "file": "9.4-journal-ru.mp4"}, {"id": "9.5-lock", "num": "9.5", "title": "Пароль на вход", "file": "9.5-lock-ru.mp4"}]}];
+const list = document.getElementById('list'), player = document.getElementById('player'),
+      video = document.getElementById('video'), ptitle = document.getElementById('ptitle');
+const byId = {};
+for (const s of DATA) {
+  const h = document.createElement('h2'); h.textContent = s.title; list.appendChild(h);
+  const g = document.createElement('div'); g.className = 'grid'; list.appendChild(g);
+  for (const it of s.items) {
+    byId[it.id] = it; byId[it.num] = it;
+    const b = document.createElement('button'); b.className = 'card';
+    b.innerHTML = '<span class="play">▶</span><span><b></b><small></small></span>';
+    b.querySelector('b').textContent = it.title; b.querySelector('small').textContent = it.num;
+    b.onclick = () => open(it, true);
+    g.appendChild(b);
+  }
+}
+function open(it, push) {
+  ptitle.textContent = it.title; video.src = 'videos/' + it.file; player.classList.add('open');
+  video.play().catch(() => {});
+  if (push) history.replaceState(null, '', '?v=' + it.id);
+}
+function close() { video.pause(); video.removeAttribute('src'); video.load(); player.classList.remove('open'); history.replaceState(null, '', location.pathname); }
+document.getElementById('close').onclick = close;
+player.addEventListener('click', e => { if (e.target === player) close(); });
+document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
+const v = new URLSearchParams(location.search).get('v');
+if (v && byId[v]) open(byId[v], false);
+</script>
+</body>
+</html>
